@@ -30,22 +30,24 @@ struct Cli {
 enum Command {
 	/// Create a new private identity file and print its public recipient
 	Keygen {
-		/// Generate a classic X25519 key for older clients instead of a hybrid PQ key
-		#[arg(long)]
+		/// Generate an X25519 key instead of a hybrid PQ key
+		#[arg(short, long)]
 		classic: bool,
+		#[arg(value_name = "PRIV_KEY")]
 		path: PathBuf,
 	},
 	/// Encrypt raw bytes or a structured document
 	Encrypt {
 		/// One or more age public keys
-		#[arg(required = true, num_args = 1..)]
+		#[arg(required = true, num_args = 1.., value_name = "PUB_KEY")]
 		recipient: Vec<String>,
 		#[arg(short, long, value_enum, default_value = "age")]
 		format: Format,
 	},
 	/// Authenticate and decrypt before emitting plaintext
 	Decrypt {
-		/// Path to the age identity file
+		/// Path to the age private key
+		#[arg(value_name = "PRIV_KEY")]
 		identity: PathBuf,
 		#[arg(short, long, value_enum, default_value = "age")]
 		format: Format,

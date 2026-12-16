@@ -6,6 +6,7 @@
 
 ## Usage
 ```
+$ rages help
 rages 0.2.0 - Encrypt whole files with 'age' and structured secrets
 Usage: rages <COMMAND>
 Commands:
@@ -17,20 +18,59 @@ Commands:
 Options:
   -h, --help     Print help
   -V, --version  Print version
+
+$ rages help keygen
+Create a new private identity file and print its public recipient
+
+Usage: rages keygen [OPTIONS] <PRIV_KEY>
+
+Arguments:
+  <PRIV_KEY>  
+
+Options:
+  -c, --classic  Generate an X25519 key instead of a hybrid PQ key
+  -h, --help     Print help
+
+$ rages help encrypt
+Encrypt raw bytes or a structured document
+
+Usage: rages encrypt [OPTIONS] <PUB_KEY>...
+
+Arguments:
+  <PUB_KEY>...  One or more age public keys
+
+Options:
+  -f, --format <FORMAT>  [default: age] [possible values: age, yaml, json, toml]
+  -h, --help             Print help
+
+$ rages help decrypt
+Authenticate and decrypt before emitting plaintext
+
+Usage: rages decrypt [OPTIONS] <PRIV_KEY>
+
+Arguments:
+  <PRIV_KEY>  Path to the age private key
+
+Options:
+  -f, --format <FORMAT>  [default: age] [possible values: age, yaml, json, toml]
+  -h, --help             Print help
 ```
+
+In `age` terminology, the PUB_KEY (Public Key) is called the Recipient, and the PRIV_KEY (Private Key) the Identity.
+Generate those with: `rages keygen priv.key >pub.key`
 
 ## Example
 ```sh
 umask 077
 recipient=$(rages keygen "$HOME/secret.key")
-rages encrypt "$recipient" < data.bin > data.bin.age
-rages decrypt "$HOME/secret.key" < data.bin.age > recovered.bin
-rages encrypt -f yaml "$recipient" < config.yaml > config.enc.yaml
-rages decrypt -f yaml "$HOME/secret.key" < config.enc.yaml > recovered.yaml
+rages encrypt "$recipient" <data.bin >data.bin.age
+rages decrypt "$HOME/secret.key" <data.bin.age >recovered.bin
+rages encrypt -f yaml "$recipient" <config.yaml >config.enc.yaml
+rages decrypt -f yaml "$HOME/secret.key" <config.enc.yaml >recovered.yaml
 ```
 
-Repeat for multiple recipients. Use -f json, yaml or toml for structured
-maps. Field names and structure stay visible and formatting may change.
+Repeat for multiple recipients. Use `-f json` / `-f yaml` / `-f toml` for structured maps.
+Field names and structure stay visible and formatting may change.
 Raw age mode is the default. Identity files may contain both hybrid and classic native age keys.
 Keep private keys outside source control. Use separate input and output paths.
 Shell redirection truncates output before authentication. Output to a terminal
