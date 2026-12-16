@@ -1,6 +1,6 @@
 [package]
 name = "rages"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Encrypt whole files with 'age' and structured secrets"
 license = "MPL-2.0"
