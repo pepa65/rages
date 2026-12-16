@@ -1,4 +1,4 @@
-# rages 0.1.1
+# rages 0.2.0
 **Encrypt whole files with 'age' and structured secrets**
 
 * Repo: <https://github.com/pepa65/rages>
