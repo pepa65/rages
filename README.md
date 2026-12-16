@@ -1,4 +1,4 @@
-# rages 0.2.0
+# rages 0.3.0
 **Encrypt whole files with 'age' and structured secrets**
 
 * Repo: <https://github.com/pepa65/rages>
@@ -7,7 +7,7 @@
 ## Usage
 ```
 $ rages help
-rages 0.2.0 - Encrypt whole files with 'age' and structured secrets
+rages 0.3.0 - Encrypt whole files with 'age' and structured secrets
 Usage: rages <COMMAND>
 Commands:
   keygen   Create (identity) private key file and print (recipient) public key
