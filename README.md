@@ -4,6 +4,21 @@
 * Repo: <https://github.com/pepa65/rages>
 * Using the `age` backend from [rops](https://github.com/gibbz00/rops)
 
+## Usage
+```
+rages 0.2.0 - Encrypt whole files with 'age' and structured secrets
+Usage: rages <COMMAND>
+Commands:
+  keygen   Create a new private identity file and print its public recipient
+  encrypt  Encrypt raw bytes or a structured document
+  decrypt  Authenticate and decrypt before emitting plaintext
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+```
+
 ## Example
 ```sh
 umask 077
