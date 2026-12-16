@@ -2,9 +2,10 @@
 name = "rages"
 version = "0.1.0"
 edition = "2024"
+description = "Encrypt whole files with 'age' and structured secrets"
 license = "MPL-2.0"
-description = "Age encryption for files and structured secrets"
-publish = false
+authors = ["github.com/pepa65"]
+repository = "https://github.com/pepa65/rages"
 
 [dependencies]
 aes-gcm = "0.11"

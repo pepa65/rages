@@ -14,7 +14,14 @@ use std::{
 };
 
 #[derive(Parser)]
-#[command(about = "Encrypt stdin to stdout using hybrid post-quantum or classic age keys")]
+#[clap(version, about)]
+#[clap(help_template(
+  "\
+{name} {version} - {about}
+{usage-heading} {usage}
+{all-args}
+"
+))]
 struct Cli {
 	#[command(subcommand)]
 	command: Command,
