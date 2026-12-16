@@ -8,13 +8,13 @@
 ```sh
 umask 077
 recipient=$(rages keygen "$HOME/secret.key")
-rages encrypt -r "$recipient" < data.bin > data.bin.age
-rages decrypt -i "$HOME/secret.key" < data.bin.age > recovered.bin
-rages encrypt -f yaml -r "$recipient" < config.yaml > config.enc.yaml
-rages decrypt -f yaml -i "$HOME/secret.key" < config.enc.yaml > recovered.yaml
+rages encrypt "$recipient" < data.bin > data.bin.age
+rages decrypt "$HOME/secret.key" < data.bin.age > recovered.bin
+rages encrypt -f yaml "$recipient" < config.yaml > config.enc.yaml
+rages decrypt -f yaml "$HOME/secret.key" < config.enc.yaml > recovered.yaml
 ```
 
-Repeat -r for multiple recipients. Use -f json, yaml or toml for structured
+Repeat for multiple recipients. Use -f json, yaml or toml for structured
 maps. Field names and structure stay visible and formatting may change.
 Raw age mode is the default. Identity files may contain both hybrid and classic native age keys.
 Keep private keys outside source control. Use separate input and output paths.

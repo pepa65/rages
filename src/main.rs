@@ -14,9 +14,9 @@ use std::{
 };
 
 #[derive(Parser)]
-#[clap(version, about)]
+#[clap(version, about, infer_subcommands = true)]
 #[clap(help_template(
-  "\
+	"\
 {name} {version} - {about}
 {usage-heading} {usage}
 {all-args}
@@ -37,14 +37,15 @@ enum Command {
 	},
 	/// Encrypt raw bytes or a structured document
 	Encrypt {
-		#[arg(short, long, required = true)]
+		/// One or more age public keys
+		#[arg(required = true, num_args = 1..)]
 		recipient: Vec<String>,
 		#[arg(short, long, value_enum, default_value = "age")]
 		format: Format,
 	},
 	/// Authenticate and decrypt before emitting plaintext
 	Decrypt {
-		#[arg(short, long)]
+		/// Path to the age identity file
 		identity: PathBuf,
 		#[arg(short, long, value_enum, default_value = "age")]
 		format: Format,
@@ -182,4 +183,29 @@ fn main() -> Result<()> {
 	let result = transform(format, action, &input);
 	io::stdout().lock().write_all(&result?)?;
 	Ok(())
+}
+
+#[cfg(test)]
+mod cli_tests {
+	#[test]
+	fn accepts_command_prefixes() {
+		assert!(matches!(Cli::try_parse_from(["rages", "e", "pub"]).unwrap().command, Command::Encrypt { .. }));
+		assert!(matches!(Cli::try_parse_from(["rages", "dec", "key"]).unwrap().command, Command::Decrypt { .. }));
+		assert!(Cli::try_parse_from(["rages", "unknown"]).is_err());
+	}
+	use super::*;
+
+	#[test]
+	fn positional_keys_are_required() {
+		for cmd in ["encrypt", "decrypt"] {
+			assert!(Cli::try_parse_from(["rages", cmd]).is_err());
+		}
+		assert!(Cli::try_parse_from(["rages", "decrypt", "one", "two"]).is_err());
+	}
+
+	#[test]
+	fn accepts_multiple_recipients_before_format() {
+		let cli = Cli::try_parse_from(["rages", "encrypt", "one", "two", "-f", "yaml"]).unwrap();
+		assert!(matches!(cli.command, Command::Encrypt { recipient, format: Format::Yaml } if recipient == ["one", "two"]));
+	}
 }
