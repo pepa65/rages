@@ -28,7 +28,7 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
-	/// Create a new private identity file and print its public recipient
+	/// Create (identity) private key file and print (recipient) public key
 	Keygen {
 		/// Generate an X25519 key instead of a hybrid PQ key
 		#[arg(short, long)]
@@ -38,7 +38,7 @@ enum Command {
 	},
 	/// Encrypt raw bytes or a structured document
 	Encrypt {
-		/// One or more age public keys
+		/// One or more age public keys (recipients) or paths to public keys
 		#[arg(required = true, num_args = 1.., value_name = "PUB_KEY")]
 		recipient: Vec<String>,
 		#[arg(short, long, value_enum, default_value = "age")]
@@ -46,7 +46,7 @@ enum Command {
 	},
 	/// Authenticate and decrypt before emitting plaintext
 	Decrypt {
-		/// Path to the age private key
+		/// Path to the age private key (identity)
 		#[arg(value_name = "PRIV_KEY")]
 		identity: PathBuf,
 		#[arg(short, long, value_enum, default_value = "age")]
@@ -143,6 +143,27 @@ fn transform(format: Format, action: Action, input: &[u8]) -> Result<Vec<u8>> {
 		}
 	}
 }
+fn read_recipients(args: &[String]) -> Result<Vec<Recipient>> {
+	let mut keys = Vec::new();
+	for arg in args {
+		if let Ok(key) = arg.parse::<Recipient>() {
+			keys.push(key);
+			continue;
+		}
+		ensure!(!arg.starts_with("AGE-SECRET-KEY-"), "expected a public key, received a private key");
+		let text = fs::read_to_string(arg).map_err(|err| anyhow!("invalid recipient or unreadable public-key file {arg:?}: {err}"))?;
+		let start = keys.len();
+		for (index, line) in text.lines().enumerate() {
+			let line = line.trim();
+			if !line.is_empty() && !line.starts_with('#') {
+				keys.push(line.parse::<Recipient>().map_err(|_| anyhow!("invalid public key in {arg:?} on line {}", index + 1))?);
+			}
+		}
+		ensure!(keys.len() > start, "no public keys in {arg:?}");
+	}
+	Ok(keys)
+}
+
 fn main() -> Result<()> {
 	let (format, action) = match Cli::parse().command {
 		Command::Keygen { path, classic } => {
@@ -159,10 +180,8 @@ fn main() -> Result<()> {
 			return Ok(());
 		}
 		Command::Encrypt { recipient, format } => {
-			let keys = recipient
-				.iter()
-				.map(|s| s.parse::<Recipient>().map_err(|_| anyhow!("invalid age recipient")))
-				.collect::<Result<Vec<_>>>()?;
+			ensure!(!io::stdout().is_terminal(), "redirect ciphertext to a file or pipe");
+			let keys = read_recipients(&recipient)?;
 			if let Some(first) = keys.first() {
 				ensure!(keys.iter().all(|k| k.is_pq() == first.is_pq()), "cannot mix post-quantum and classic recipients in one file");
 			}
@@ -179,7 +198,6 @@ fn main() -> Result<()> {
 			(format, Action::Decrypt(keys))
 		}
 	};
-	ensure!(!io::stdout().is_terminal(), "redirect stdout to a file or pipe");
 	let mut input = Vec::new();
 	io::stdin().read_to_end(&mut input)?;
 	let result = transform(format, action, &input);

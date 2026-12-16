@@ -10,7 +10,7 @@ $ rages help
 rages 0.2.0 - Encrypt whole files with 'age' and structured secrets
 Usage: rages <COMMAND>
 Commands:
-  keygen   Create a new private identity file and print its public recipient
+  keygen   Create (identity) private key file and print (recipient) public key
   encrypt  Encrypt raw bytes or a structured document
   decrypt  Authenticate and decrypt before emitting plaintext
   help     Print this message or the help of the given subcommand(s)
@@ -20,7 +20,7 @@ Options:
   -V, --version  Print version
 
 $ rages help keygen
-Create a new private identity file and print its public recipient
+Create (identity) private key file and print (recipient) public key
 
 Usage: rages keygen [OPTIONS] <PRIV_KEY>
 
@@ -37,7 +37,7 @@ Encrypt raw bytes or a structured document
 Usage: rages encrypt [OPTIONS] <PUB_KEY>...
 
 Arguments:
-  <PUB_KEY>...  One or more age public keys
+  <PUB_KEY>...  One or more age public keys (recipients) or paths to public keys
 
 Options:
   -f, --format <FORMAT>  [default: age] [possible values: age, yaml, json, toml]
@@ -49,7 +49,7 @@ Authenticate and decrypt before emitting plaintext
 Usage: rages decrypt [OPTIONS] <PRIV_KEY>
 
 Arguments:
-  <PRIV_KEY>  Path to the age private key
+  <PRIV_KEY>  Path to the age private key (identity)
 
 Options:
   -f, --format <FORMAT>  [default: age] [possible values: age, yaml, json, toml]
@@ -62,19 +62,20 @@ Generate those with: `rages keygen priv.key >pub.key`
 ## Example
 ```sh
 umask 077
-recipient=$(rages keygen "$HOME/secret.key")
-rages encrypt "$recipient" <data.bin >data.bin.age
+rages keygen "$HOME/secret.key" >key.pub
+rages encrypt key.pub <data.bin >data.bin.age
 rages decrypt "$HOME/secret.key" <data.bin.age >recovered.bin
-rages encrypt -f yaml "$recipient" <config.yaml >config.enc.yaml
+rages encrypt -f yaml key.pub <config.yaml >config.enc.yaml
 rages decrypt -f yaml "$HOME/secret.key" <config.enc.yaml >recovered.yaml
 ```
 
-Repeat for multiple recipients. Use `-f json` / `-f yaml` / `-f toml` for structured maps.
+Pass public keys or file paths, separated by spaces. Each file can contain one public key per line. Blank lines and lines starting with `#` are ignored. Use `-f json` / `-f yaml` / `-f toml` for structured maps.
 Field names and structure stay visible and formatting may change.
 Raw age mode is the default. Identity files may contain both hybrid and classic native age keys.
 Keep private keys outside source control. Use separate input and output paths.
-Shell redirection truncates output before authentication. Output to a terminal
-is refused. This prototype buffers entire files in RAM. Structured decryption
+Shell redirection truncates output before authentication. Decryption can print directly to the terminal.
+Redirect binary plaintext to a file. Encryption requires a file or pipe.
+This prototype buffers entire files in RAM. Structured decryption
 uses only the supplied identities, scoped to the current thread. It does not
 set process environment variables or invoke external commands.
 
