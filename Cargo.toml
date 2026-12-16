@@ -1,0 +1,40 @@
+[package]
+name = "rages"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+description = "Age encryption for files and structured secrets"
+publish = false
+
+[dependencies]
+aes-gcm = "0.11"
+age = { version = "0.13", default-features = false, features = ["armor", "legacy"] }
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+derive_more = { version = "2", features = ["display", "from", "deref", "deref_mut", "into", "as_ref"] }
+hybrid-array = { version = "0.4", features = ["zeroize"] }
+hex = "0.4"
+impl-tools = "0.13"
+indexmap = { version = "2", features = ["serde"] }
+jiff = { version = "1", default-features = false, features = ["std", "serde"] }
+rand = "0.10"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_regex = "1"
+serde_with = { version = "3", default-features = false, features = ["macros"] }
+sha2 = "0.11"
+strum = { version = "0.28", features = ["derive"] }
+thiserror = "2"
+toml = { version = "1", features = ["preserve_order"] }
+yaml_serde = "0.10"
+zeroize = "1.8"
+
+[dev-dependencies]
+indoc = "2"
+pretty_assertions = "1"
+textwrap = { version = "0.16", default-features = false }
+
+[patch.crates-io]
+i18n-config = { git = "https://github.com/kellpossible/cargo-i18n.git", rev = "2a16fbd4b35968f350966330770d600c17e4c7a8" }
